@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absolute Value Adventure</title>
+<style>
+:root{--ink:#172554;--muted:#64748b;--blue:#315efb;--purple:#7856d8;--bg:#f4f6ff;--card:#fff;--line:#e5eaf5;--green:#16845b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:28px 18px 24px;background:linear-gradient(120deg,#273caa,#7453d5);color:white;text-align:center}
+header h1{margin:0;font-size:clamp(25px,5vw,40px);letter-spacing:.4px}
+header p{margin:9px auto 0;max-width:700px;color:#e8eaff;line-height:1.5}
+main{max-width:1120px;margin:22px auto;padding:0 14px 45px}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
+.panel,.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 5px 18px #24346a0b}
+.panel h2,.card h2{font-size:18px;margin:0 0 12px}
+.stage-list{display:grid;gap:8px}
+.stage{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;text-align:left;color:var(--ink);font-weight:650;cursor:pointer}
+.stage small{display:block;color:var(--muted);font-weight:450;margin-top:3px}
+.stage.active{background:#eef1ff;border-color:#9aaaff;color:#2448d8}
+.content{display:grid;gap:16px}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{background:#eef1ff;color:#344bc1;border-radius:99px;padding:6px 10px;font-size:12px;font-weight:750}
+.equation{font-size:clamp(22px,4vw,32px);font-weight:800;color:#293eae;text-align:center;padding:12px;background:#f5f6ff;border-radius:13px;margin:12px 0}
+canvas{width:100%;height:350px;display:block;border:1px solid var(--line);border-radius:14px;background:#fff}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.control{background:#f8f9ff;padding:12px;border-radius:12px}
+.control label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.control input{width:100%;margin-top:12px;accent-color:var(--blue);cursor:pointer}
+.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:7px 0 0}
+.explain{background:#f0fbf7;border-left:4px solid #39a77d;padding:13px 15px;border-radius:9px;line-height:1.55}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button{font:inherit}
+.btn{border:0;border-radius:11px;padding:10px 15px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+.btn.secondary{background:#edf0ff;color:#3046b5}
+.btn:focus,.stage:focus{outline:3px solid #aab9ff;outline-offset:2px}
+.quiz-option{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px;margin:8px 0;cursor:pointer}
+.quiz-option:hover{border-color:#879aff;background:#f8f9ff}
+.feedback{font-weight:650;margin-top:10px;min-height:24px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.stage-list{grid-template-columns:repeat(2,minmax(0,1fr))}.stage{font-size:13px}.controls{grid-template-columns:1fr}canvas{height:290px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>✨ ABSOLUTE VALUE ADVENTURE</h1>
+  <p>Jelajahi grafik fungsi nilai mutlak! Ubah angka, amati grafik, dan selesaikan tantangan langkah demi langkah.</p>
+</header>
+<main>
+<div class="layout">
+  <aside class="panel">
+    <h2>📚 Pilih materi</h2>
+    <div class="stage-list" id="stageList">
+      <button class="stage active" data-stage="0">1. Fungsi dasar<small>Mengenal bentuk V</small></button>
+      <button class="stage" data-stage="1">2. Perubahan basis<small>Koefisien a</small></button>
+      <button class="stage" data-stage="2">3. Geser kanan<small>Nilai h positif</small></button>
+      <button class="stage" data-stage="3">4. Geser kiri<small>Nilai h negatif</small></button>
+      <button class="stage" data-stage="4">5. Geser vertikal<small>Naik dan turun</small></button>
+      <button class="stage" data-stage="5">6. Regang & mampat<small>Koefisien b</small></button>
+      <button class="stage" data-stage="6">7. Gabungan<small>Semua transformasi</small></button>
+      <button class="stage" data-stage="7">8. Kuis<small>Uji pemahamanmu</small></button>
+    </div>
+  </aside>
+  <section class="content">
+    <div class="card">
+      <div class="topline"><h2 id="stageTitle">1. Fungsi dasar</h2><span class="tag" id="stageTag">MULAI BELAJAR</span></div>
+      <p id="stageDescription">Fungsi nilai mutlak dasar menghasilkan grafik berbentuk huruf V dengan titik puncak di (0, 0).</p>
+      <div class="equation" id="equation">f(x) = |x|</div>
+      <canvas id="graph" aria-label="Grafik fungsi nilai mutlak pada bidang koordinat"></canvas>
+      <p class="hint">Sumbu mendatar adalah x dan sumbu tegak adalah y. Titik puncak grafik ditandai dengan lingkaran.</p>
+    </div>
+    <div class="card" id="controlCard">
+      <h2>🎛️ Coba ubah fungsi</h2>
+      <div class="controls" id="controls"></div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn secondary" id="resetBtn">↺ Kembalikan nilai awal</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>💡 Apa yang terjadi?</h2>
+      <div class="explain" id="explanation">Grafik berbentuk V dan titik puncaknya berada di titik asal (0, 0).</div>
+      <p class="hint" id="tip">Tips: perhatikan titik puncak dan lebar kedua kaki grafik.</p>
+    </div>
+    <div class="card" id="lessonCard">
+      <h2>📖 Pelajari konsepnya</h2>
+      <div id="lessonContent" style="line-height:1.65"></div>
+      <div class="explain" id="lessonExample" style="margin-top:12px"></div>
+      <p class="hint" id="lessonTry"></p>
+    </div>
+    <div class="card" id="quizCard" style="display:none">
+      <h2>🏆 Tantangan mini</h2>
+      <p>Pilih tingkat kesulitan. Setiap soal akan memakai angka yang bervariasi.</p>
+      <div class="actions" style="margin:10px 0 14px">
+        <button class="btn" id="level1">Level 1 · Pemula</button>
+        <button class="btn secondary" id="level2">Level 2 · Tantangan</button>
+      </div>
+      <div class="topline"><span class="tag" id="levelLabel">LEVEL 1</span><span class="tag" id="scoreLabel">Skor: 0</span></div>
+      <p id="quizQuestion" style="line-height:1.6">Pilih level untuk memulai kuis.</p>
+      <div id="quizOptions"></div>
+      <div class="feedback" id="quizFeedback" aria-live="polite"></div>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn" id="nextQuiz">Soal berikutnya →</button>
+        <button class="btn secondary" id="resetQuiz">Ulangi skor</button>
+      </div>
+    </div>
+  </section>
+</div>
+<footer>Belajar pelan-pelan. Coba semua tombol dan slider untuk menemukan pola grafik!</footer>
+</main>
+<script>
+const canvas=document.getElementById('graph'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let stage=0, vals={a:1,b:1,h:0,k:0}, quizIndex=0, score=0, answered=false;
+const stages=[
+ {title:'1. Fungsi dasar',tag:'DASAR',desc:'Fungsi nilai mutlak dasar menghasilkan grafik berbentuk huruf V dengan titik puncak di (0, 0).',keys:[],explain:'Grafik berbentuk V. Kedua sisinya naik, dan titik terendahnya adalah (0, 0).',tip:'Nilai mutlak menyatakan jarak suatu bilangan dari nol. Jarak tidak pernah negatif.',lesson:'Nilai mutlak adalah jarak suatu bilangan dari angka nol pada garis bilangan. Karena jarak selalu nol atau positif, hasil nilai mutlak tidak pernah negatif. Pada fungsi dasar, setiap nilai x dipasangkan dengan jaraknya dari nol.',example:'Contoh: jika x = 3, maka |3| = 3. Jika x = -3, maka |-3| = 3 juga. Karena keduanya berjarak 3 satuan dari nol, grafiknya membentuk huruf V dengan titik puncak (0, 0).',try:'Coba bayangkan x = -4 dan x = 4. Berapa nilai mutlak keduanya? Amati bahwa tinggi grafiknya sama.'},
+ {title:'2. Perubahan basis',tag:'KOEFISIEN a',desc:'Ubah koefisien a yang berada di depan nilai mutlak. Koefisien ini mengubah kemiringan atau arah grafik.',keys:['a'],explain:'Jika a positif, grafik terbuka ke atas. Jika a negatif, grafik terbalik ke bawah. Semakin besar |a|, grafik semakin curam.',tip:'Coba a = 2, lalu a = -1. Perhatikan perubahan arah dan kemiringannya.',lesson:'Pada bentuk f(x) = a|x|, huruf a adalah pengali di luar tanda nilai mutlak. Nilai a mengatur seberapa tinggi atau curam grafik. Jika a positif, bentuk V terbuka ke atas. Jika a negatif, grafik terbalik dan terbuka ke bawah. Jika nilai mutlak a lebih besar dari 1, grafik lebih curam; jika di antara 0 dan 1, grafik lebih landai.',example:'Contoh: f(x) = 2|x| membuat nilai y dua kali fungsi dasar sehingga grafik lebih curam. f(x) = 0,5|x| membuat grafik lebih landai. Sedangkan f(x) = -|x| membalik grafik ke bawah.',try:'Geser a dari 1 ke 2, lalu ke 0,5, dan terakhir ke -1. Amati kemiringan serta arah bukaan grafik.'},
+ {title:'3. Pergeseran kanan',tag:'TRANSLASI HORIZONTAL',desc:'Nilai h positif menggeser titik puncak ke kanan.',keys:['h'],preset:{h:2},explain:'Pada |x - h|, nilai h positif menggeser grafik ke kanan sejauh h satuan. Bentuk grafik tetap sama.',tip:'Contoh: |x - 2| memiliki titik puncak di (2, 0).',lesson:'Pergeseran kanan terjadi ketika bentuk di dalam nilai mutlak adalah (x - h) dan h bernilai positif. Seluruh grafik berpindah ke kanan, tetapi bentuk dan lebarnya tetap sama. Titik puncak berpindah dari (0, 0) menjadi (h, 0).',example:'Contoh: f(x) = |x - 3| bergeser 3 satuan ke kanan. Titik puncaknya menjadi (3, 0). Angka 3 di dalam kurung bertanda minus, tetapi arah gesernya justru ke kanan.',try:'Coba ubah h menjadi 1, 3, dan 5. Perhatikan titik puncak bergerak ke kanan.'},
+ {title:'4. Pergeseran kiri',tag:'TRANSLASI HORIZONTAL',desc:'Nilai h negatif menggeser titik puncak ke kiri.',keys:['h'],preset:{h:-2},explain:'Pada |x - h|, nilai h negatif menggeser grafik ke kiri. Ingat: tanda di dalam kurung tampak berlawanan dengan arah geser.',tip:'Contoh: |x + 2| sama dengan |x - (-2)|, sehingga puncaknya di (-2, 0).',lesson:'Pergeseran kiri terjadi ketika h bernilai negatif. Karena rumusnya (x - h), nilai h = -2 akan menjadi (x + 2). Grafik berpindah ke kiri sejauh 2 satuan dan titik puncaknya menjadi (-2, 0).',example:'Contoh: f(x) = |x + 4| sama dengan |x - (-4)|. Artinya grafik bergeser 4 satuan ke kiri, sehingga titik puncaknya berada di (-4, 0).',try:'Coba ubah h menjadi -1, -3, dan -5. Amati titik puncak bergerak ke kiri.'},
+ {title:'5. Pergeseran vertikal',tag:'TRANSLASI VERTIKAL',desc:'Nilai k menggeser seluruh grafik ke atas atau ke bawah.',keys:['k'],preset:{k:2},explain:'Jika k positif, grafik naik. Jika k negatif, grafik turun. Titik puncaknya menjadi (0, k).',tip:'Contoh: |x| + 3 bergeser 3 satuan ke atas.',lesson:'Pergeseran vertikal terjadi karena ada angka k yang ditambahkan di luar nilai mutlak. Jika k positif, seluruh grafik naik. Jika k negatif, seluruh grafik turun. Bentuk grafik tidak berubah; hanya posisinya yang berpindah. Titik puncaknya menjadi (0, k).',example:'Contoh: f(x) = |x| + 2 bergeser 2 satuan ke atas dan puncaknya (0, 2). f(x) = |x| - 3 bergeser 3 satuan ke bawah dan puncaknya (0, -3).',try:'Coba atur k = 3, lalu k = -2. Perhatikan bahwa seluruh grafik bergerak, bukan hanya satu titik.'},
+ {title:'6. Peregangan dan pemampatan',tag:'SKALA HORIZONTAL',desc:'Koefisien b di dalam nilai mutlak mengubah lebar grafik. Nilai b tidak boleh 0.',keys:['b'],explain:'Jika |b| lebih besar dari 1, grafik menjadi lebih sempit (mampat horizontal). Jika 0 < |b| < 1, grafik menjadi lebih lebar (regang horizontal).',tip:'Bandingkan b = 2 dan b = 0,5. Titik puncak tetap di (0, 0).',lesson:'Koefisien b berada di dalam nilai mutlak, pada bentuk |b(x - h)|. Koefisien ini mengubah lebar grafik secara mendatar. Jika |b| lebih dari 1, grafik menjadi lebih sempit. Jika |b| antara 0 dan 1, grafik menjadi lebih lebar. Nilai b tidak boleh nol karena jika b = 0, bagian di dalam nilai mutlak selalu nol.',example:'Contoh: f(x) = |2x| lebih sempit daripada |x|. Sebaliknya, f(x) = |0,5x| lebih lebar. Titik puncak tetap di (0, 0) jika tidak ada pergeseran.',try:'Coba b = 2, lalu b = 0,5. Bandingkan jarak kedua kaki grafik dari sumbu y.'},
+ {title:'7. Transformasi gabungan',tag:'GABUNGAN',desc:'Gabungkan koefisien, pergeseran mendatar, dan pergeseran tegak sekaligus.',keys:['a','b','h','k'],preset:{a:1.5,b:1.2,h:2,k:-1},explain:'Fungsi umum f(x) = a|b(x - h)| + k. Titik puncak berada di (h, k). Nilai a menentukan arah dan tinggi, sedangkan b menentukan lebar.',tip:'Ubah satu slider setiap kali agar kamu tahu pengaruh masing-masing parameter.',lesson:'Transformasi gabungan berarti beberapa perubahan dilakukan dalam satu fungsi: a mengatur kemiringan dan arah bukaan, b mengatur lebar, h menggeser ke kanan atau kiri, dan k menggeser ke atas atau bawah. Titik puncak grafik berada di (h, k), selama a dan b tidak nol.',example:'Contoh: f(x) = 2|x - 3| + 1 memiliki puncak (3, 1), bergeser 3 satuan ke kanan dan 1 satuan ke atas, serta lebih curam karena a = 2. Jika b juga diubah, lebar grafik ikut berubah.',try:'Ubah satu parameter setiap kali. Mulailah dari a, lalu b, h, dan k. Dengan begitu, kamu dapat mengenali pengaruh setiap bagian rumus.'},
+ {title:'8. Kuis',tag:'UJI PEMAHAMAN',desc:'Pilih jawaban yang paling tepat. Tidak perlu terburu-buru!',keys:[],explain:'Gunakan petunjuk dari materi sebelumnya untuk menjawab.',tip:'Kamu bisa kembali ke materi kapan saja melalui daftar di sebelah kiri.',lesson:'Saat mengerjakan kuis, ingat empat hal: a mengatur arah dan kemiringan, b mengatur lebar, h mengatur geser kiri-kanan, dan k mengatur geser atas-bawah.',example:'Strategi: cari dulu angka yang berada di luar nilai mutlak, lalu perhatikan angka di dalam kurung dan angka yang ditambahkan di akhir.',try:'Pilih jawaban. Setelah itu, baca umpan balik untuk memahami alasan jawaban benar atau kurang tepat.'}
+];
+const defaults={a:1,b:1,h:0,k:0};
+const config={
+ a:{label:'Koefisien a',min:-3,max:3,step:.5,help:'Mengatur arah dan tinggi grafik.'},
+ b:{label:'Koefisien b',min:-3,max:3,step:.5,help:'Mengatur lebar grafik; b tidak boleh 0.'},
+ h:{label:'Pergeseran h',min:-5,max:5,step:1,help:'Positif ke kanan, negatif ke kiri.'},
+ k:{label:'Pergeseran k',min:-5,max:5,step:1,help:'Positif ke atas, negatif ke bawah.'}
+};
+function fmt(n){return Number.isInteger(n)?String(n):String(Number(n.toFixed(2)));}
+function equation(){
+ let a=vals.a,b=vals.b,h=vals.h,k=vals.k;
+ if(stage===0)return 'f(x) = |x|';
+ let inside=b===1?'x':b===-1?'-x':fmt(b)+'x';
+ if(h!==0)inside+=' '+(h>0?'- ':'+ ')+fmt(Math.abs(b*h));
+ // display exact canonical form, without expanding b(x-h)
+ let core='|'+(b===1?'':fmt(b)+'·')+'(x '+(h>0?'- '+fmt(h):h<0?'+ '+fmt(-h):'')+')|';
+ if(h===0)core='|'+(b===1?'':fmt(b)+'·')+'x|';
+ let out=(a===1?'':a===-1?'-':fmt(a)+'·')+core;
+ if(k!==0)out+=' '+(k>0?'+ ':'- ')+fmt(Math.abs(k));
+ return 'f(x) = '+out;
+}
+function draw(){
+ const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ const w=rect.width,H=rect.height,ox=w/2,oy=H/2,scale=Math.min(w/12,H/10);
+ ctx.clearRect(0,0,w,H);
+ // grid
+ ctx.lineWidth=1;ctx.strokeStyle='#edf0f7';
+ for(let x=-10;x<=10;x++){let px=ox+x*scale;ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,H);ctx.stroke();}
+ for(let y=-8;y<=8;y++){let py=oy-y*scale;ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();}
+ // axes
+ ctx.strokeStyle='#53627e';ctx.lineWidth=1.7;
+ ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.moveTo(ox,0);ctx.lineTo(ox,H);ctx.stroke();
+ ctx.fillStyle='#53627e';ctx.font='12px system-ui';
+ for(let x=-10;x<=10;x++){if(x===0)continue;let px=ox+x*scale;ctx.fillText(x,px-4,oy+16);}
+ for(let y=-8;y<=8;y++){if(y===0)continue;let py=oy-y*scale;ctx.fillText(y,ox+7,py+4);}
+ ctx.fillText('x',w-14,oy-9);ctx.fillText('y',ox+9,13);ctx.fillText('0',ox+7,oy+15);
+ // graph
+ ctx.beginPath();let started=false;
+ for(let px=0;px<=w;px+=1.5){
+  let x=(px-ox)/scale,y=vals.a*Math.abs(vals.b*(x-vals.h))+vals.k,py=oy-y*scale;
+  if(!Number.isFinite(py))continue;
+  if(!started){ctx.moveTo(px,py);started=true;}else ctx.lineTo(px,py);
+ }
+ ctx.strokeStyle='#315efb';ctx.lineWidth=3.5;ctx.lineJoin='round';ctx.stroke();
+ // vertex
+ let vx=ox+vals.h*scale,vy=oy-vals.k*scale;
+ ctx.beginPath();ctx.arc(vx,vy,6,0,Math.PI*2);ctx.fillStyle='#f05b83';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle='#9b3157';ctx.font='bold 12px system-ui';ctx.fillText('('+fmt(vals.h)+', '+fmt(vals.k)+')',Math.min(w-85,Math.max(4,vx+10)),Math.max(15,vy-10));
+}
+function makeControls(){
+ const holder=$('controls');holder.innerHTML='';
+ stages[stage].keys.forEach(key=>{
+  const c=config[key],wrap=document.createElement('div');wrap.className='control';
+  const label=document.createElement('label');label.innerHTML='<span>'+c.label+'</span><span id="value-'+key+'">'+fmt(vals[key])+'</span>';
+  const input=document.createElement('input');input.type='range';input.min=c.min;input.max=c.max;input.step=c.step;input.value=vals[key];input.setAttribute('aria-label',c.label);
+  const help=document.createElement('p');help.className='hint';help.textContent=c.help;
+  input.addEventListener('input',()=>{
+   let n=Number(input.value);
+   if(key==='b'&&n===0){n=.5;input.value=n;}
+   vals[key]=n;$('value-'+key).textContent=fmt(n);update();
+  });
+  wrap.append(label,input,help);holder.append(wrap);
+ });
+ if(!stages[stage].keys.length)holder.innerHTML='<p class="hint">Tidak ada parameter yang perlu diubah pada bagian ini. Pilih materi lain untuk mencoba slider.</p>';
+}
+function explain(){
+ let s=stages[stage];
+ if(stage===0)return s.explain;
+ if(stage===1)return `Sekarang a = ${fmt(vals.a)}. `+(vals.a<0?'Grafik terbalik dan terbuka ke bawah. ':vals.a===0?'Grafik menjadi garis datar. ':'Grafik terbuka ke atas. ')+(Math.abs(vals.a)>1?'Grafik lebih curam daripada fungsi dasar. ':Math.abs(vals.a)>0&&Math.abs(vals.a)<1?'Grafik lebih landai daripada fungsi dasar. ':'Kemiringan sama seperti fungsi dasar.');
+ if(stage===2||stage===3)return `Nilai h = ${fmt(vals.h)}. Titik puncak sekarang berada di (${fmt(vals.h)}, 0). `+(vals.h>0?'Grafik bergeser ke kanan.':vals.h<0?'Grafik bergeser ke kiri.':'Grafik belum bergeser.');
+ if(stage===4)return `Nilai k = ${fmt(vals.k)}. Titik puncak berada di (0, ${fmt(vals.k)}). `+(vals.k>0?'Grafik bergeser ke atas.':vals.k<0?'Grafik bergeser ke bawah.':'Grafik belum bergeser.');
+ if(stage===5)return `Nilai b = ${fmt(vals.b)}. `+(Math.abs(vals.b)>1?'Grafik lebih sempit (mampat horizontal).':Math.abs(vals.b)<1?'Grafik lebih lebar (regang horizontal).':'Lebarnya sama seperti fungsi dasar.')+' Titik puncak tetap di (0, 0).';
+ return `Nilai a = ${fmt(vals.a)}, b = ${fmt(vals.b)}, h = ${fmt(vals.h)}, dan k = ${fmt(vals.k)}. Titik puncak berada di (${fmt(vals.h)}, ${fmt(vals.k)}). `+(vals.a<0?'Grafik terbuka ke bawah.':'Grafik terbuka ke atas.')+(Math.abs(vals.b)>1?' Lebih sempit.':Math.abs(vals.b)<1?' Lebih lebar.':' Lebar dasar.');
+}
+function update(){
+ $('equation').textContent=equation();$('explanation').textContent=explain();draw();
+}
+function setStage(n){
+ stage=n;document.querySelectorAll('.stage').forEach(b=>b.classList.toggle('active',Number(b.dataset.stage)===n));
+ let s=stages[n];$('stageTitle').textContent=s.title;$('stageTag').textContent=s.tag;$('stageDescription').textContent=s.desc;
+ $('quizCard').style.display=n===7?'block':'none';$('controlCard').style.display=n===7?'none':'block';
+ $('lessonContent').textContent=s.lesson;$('lessonExample').textContent=s.example;$('lessonTry').textContent=s.try;
+ vals={...defaults,...(s.preset||{})};makeControls();$('explanation').textContent=s.explain;$('tip').textContent=s.tip;update();
+ if(n===7 && !currentQuestion)startLevel(1);
+}
+document.querySelectorAll('.stage').forEach(b=>b.addEventListener('click',()=>setStage(Number(b.dataset.stage))));
+$('resetBtn').addEventListener('click',()=>{vals={...defaults,...(stages[stage].preset||{})};makeControls();update();});
+let quizLevel=1, quizQuestionNumber=0, quizScore=0, currentQuestion=null;
+function randInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function uniqueOptions(correct, distractors){
+ const out=[String(correct)];
+ distractors.forEach(v=>{v=String(v);if(!out.includes(v)&&out.length<4)out.push(v);});
+ while(out.length<4){let extra='Pilihan pengecoh '+out.length;if(!out.includes(extra))out.push(extra);}
+ for(let i=out.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
+ return {options:out,answer:out.indexOf(String(correct))};
+}
+function makeLevel1Question(){
+ const n=randInt(2,6), sign=pick([-1,1]), k=randInt(1,5);
+ const type=randInt(0,3);
+ if(type===0){let h=sign*n,correct=h>0?'Ke kanan '+n+' satuan':'Ke kiri '+n+' satuan';let d=uniqueOptions(correct,[h>0?'Ke kiri '+n+' satuan':'Ke kanan '+n+' satuan','Ke atas '+n+' satuan','Ke bawah '+n+' satuan']);return {q:`Grafik f(x) = |x ${h<0?'+':'−'} ${n}| bergeser ke arah mana?`,...d,why:`Nilai h = ${h}. Karena h ${h>0?'positif':'negatif'}, grafik bergeser ${h>0?'ke kanan':'ke kiri'} ${n} satuan.`};}
+ if(type===1){let correct=`(0, ${k})`;let d=uniqueOptions(correct,[`(${k}, 0)`,`(0, -${k})`,`(-${k}, 0)`]);return {q:`Di manakah titik puncak f(x) = |x| + ${k}?`,...d,why:`Angka +${k} berada di luar nilai mutlak, sehingga grafik naik ${k} satuan. Titik puncaknya (0, ${k}).`};}
+ if(type===2){let a=randInt(2,4),correct='Lebih curam';let d=uniqueOptions(correct,['Lebih landai','Bergeser ke kiri','Bergeser ke atas']);return {q:`Bagaimana bentuk grafik f(x) = ${a}|x| dibandingkan grafik dasar |x|?`,...d,why:`Koefisien a = ${a} lebih besar dari 1, sehingga grafik lebih curam.`};}
+ let b=randInt(2,4),correct='Lebih sempit';let d=uniqueOptions(correct,['Lebih lebar','Bergeser ke atas','Terbuka ke bawah']);return {q:`Grafik f(x) = |${b}x| menjadi bagaimana dibandingkan |x|?`,...d,why:`Karena |b| = ${b} lebih besar dari 1, grafik mengalami pemampatan horizontal dan menjadi lebih sempit.`};
+}
+function makeLevel2Question(){
+ const a=pick([-3,-2,2,3]), b=pick([2,3]), h=randInt(-4,4)||2, k=randInt(-4,4)||-2, type=randInt(0,4);
+ const fn=`f(x) = ${a}|${b}(x ${h>0?'− '+h:h<0?'+ '+Math.abs(h):''})| ${k>0?'+ '+k:k<0?'− '+Math.abs(k):''}`;
+ if(type===0){let correct=`(${h}, ${k})`;let d=uniqueOptions(correct,[`(${-h}, ${k})`,`(${h}, ${-k})`,`(0, ${k})`]);return {q:`Diketahui ${fn}. Tentukan titik puncak grafiknya.`,...d,why:`Bentuk umum a|b(x − h)| + k memiliki titik puncak (h, k). Jadi puncaknya (${h}, ${k}).`};}
+ if(type===1){let correct=a<0?'Ke bawah':'Ke atas';let d=uniqueOptions(correct,[a<0?'Ke atas':'Ke bawah','Ke kanan','Ke kiri']);return {q:`Diketahui ${fn}. Ke arah mana grafik terbuka?`,...d,why:`Tanda koefisien a menentukan arah bukaan. Karena a = ${a} ${a<0?'negatif':'positif'}, grafik terbuka ${a<0?'ke bawah':'ke atas'}.`};}
+ if(type===2){let correct=`${b} kali lebih sempit`;let d=uniqueOptions(correct,[`${b} kali lebih lebar`,'Tidak berubah','Bergeser ke atas']);return {q:`Pada ${fn}, bagaimana pengaruh koefisien b = ${b} terhadap lebar grafik?`,...d,why:`Karena |b| = ${b} lebih besar dari 1, grafik lebih sempit (pemampatan horizontal).`};}
+ if(type===3){let x=h+1, y=a*Math.abs(b*(x-h))+k, correct=String(y);let d=uniqueOptions(correct,[String(y+2),String(y-2),String(-y)]);return {q:`Jika ${fn}, berapakah nilai f(${x})?`,...d,why:`Substitusikan x = ${x}: f(${x}) = ${a}|${b}(${x} − (${h}))| ${k>=0?'+ '+k:'− '+Math.abs(k)} = ${a} × ${Math.abs(b*(x-h))} ${k>=0?'+ '+k:'− '+Math.abs(k)} = ${y}.`};}
+ let correct=h>0?'Ke kanan':h<0?'Ke kiri':'Tidak bergeser';let d=uniqueOptions(correct,['Ke kiri','Ke kanan','Ke atas']);return {q:`Dalam ${fn}, grafik bergeser mendatar ke arah mana?`,...d,why:`Nilai h = ${h}. ${h>0?'Nilai h positif, jadi bergeser ke kanan.':h<0?'Nilai h negatif, jadi bergeser ke kiri.':'Nilai h nol, jadi tidak ada pergeseran mendatar.'}`};
+}
+function startLevel(level){quizLevel=level;quizQuestionNumber=0;quizScore=0;$('level1').className=level===1?'btn':'btn secondary';$('level2').className=level===2?'btn':'btn secondary';$('levelLabel').textContent=level===1?'LEVEL 1 · PEMULA':'LEVEL 2 · TANTANGAN';showQuiz();}
+function showQuiz(){
+ answered=false;quizQuestionNumber++;currentQuestion=quizLevel===1?makeLevel1Question():makeLevel2Question();
+ $('quizQuestion').textContent=`Soal ${quizQuestionNumber} · ${currentQuestion.q}`;$('quizFeedback').textContent='';$('scoreLabel').textContent=`Skor: ${quizScore}`;
+ let box=$('quizOptions');box.innerHTML='';
+ currentQuestion.options.forEach((opt,i)=>{let b=document.createElement('button');b.className='quiz-option';b.textContent=String.fromCharCode(65+i)+'. '+opt;b.addEventListener('click',()=>answer(i));box.append(b);});
+}
+function answer(i){
+ if(answered)return;answered=true;
+ if(i===currentQuestion.answer){quizScore++;$('quizFeedback').textContent='✅ Benar! '+currentQuestion.why;$('quizFeedback').style.color='var(--green)';}
+ else{$('quizFeedback').textContent='Belum tepat. '+currentQuestion.why;$('quizFeedback').style.color='#b45309';}
+ $('scoreLabel').textContent=`Skor: ${quizScore}`;
+ [...$('quizOptions').children].forEach((b,index)=>{b.disabled=true;if(index===currentQuestion.answer)b.style.borderColor='#16845b';});
+}
+$('level1').addEventListener('click',()=>startLevel(1));
+$('level2').addEventListener('click',()=>startLevel(2));
+$('nextQuiz').addEventListener('click',()=>{if(!currentQuestion){startLevel(1);return;}showQuiz();});
+$('resetQuiz').addEventListener('click',()=>startLevel(quizLevel));
+window.addEventListener('resize',draw);
+setStage(0);
+</script>
+</body>
+</html>
